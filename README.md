@@ -1,5 +1,12 @@
 # dsh-aliyun-coupon-widget
 
+> [!WARNING]
+> **🧪 实验性测试版（Beta）**：这是个人开发中的测试项目，不是正式稳定版。功能、界面、安装方式、数据结构与接口都可能随时修改，可能存在 Bug 或数据误差；请自行评估后试用，重要账务请以阿里云控制台为准。
+>
+> - 本项目是独立开源项目，**不是阿里云、DeepSeek/DSH、也不是 dsh-whale-widget 的官方项目**。
+> - 当前版本号 `0.6.0` 只是开发迭代号，GitHub Release 已标记为 **Pre-release（预发布）**，不代表生产就绪。
+> - 实时余额需要你在本机自行配置有 `bss:DescribeCoupons` 权限的只读 RAM AccessKey；不要把任何 Secret 发到 Issue、聊天或截图里。
+
 > An Alibaba Cloud coupon-balance edge widget for DeepSeek Harness, **inspired by [dsh-whale-widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)**.
 
 **设计参考 / 致谢**：本项目的挂件形态与交互参考了 **[dsh-whale-widget / DeepSeek Balance Whale Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)**（作者 MeteorNOX）：常驻角色、点击吐泡、拖拽吸附、设置菜单、紧凑气泡与完成提示音等设计都受它启发。本项目是独立的阿里云卡券余额挂件，使用自己的代码与角色图片，不是 dsh-whale-widget 的官方版本，也不复用它的 DeepSeek 余额/用量功能。
