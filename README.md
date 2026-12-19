@@ -79,6 +79,8 @@ BSS 返回账户级余额快照，不是逐 token 账单。用十进制字符串
 
 ## 数据来源与只读凭据
 
+> 完整的逐步操作、挂件填写位置与报错排查见 **[连接阿里云教程](docs/aliyun-setup.md)**；下面是简要说明。
+
 官方 BSS OpenAPI `QueryCashCoupons`（Version `2017-12-14`，RPC v1 HMAC-SHA1）。只汇总 `Status === "Available"` 的卡券；模型 API Key `sk-…` 不能查卡券。在 RAM 建专用只读子用户，只授 `AliyunBSSReadOnlyAccess` 或最小策略 `bss:DescribeCoupons`。返回 `NotAuthorized / This API is not authorized for caller.` 表示该凭据缺授权或未生效。
 
 - DSH Desktop/Web 优先用 `ctx.credentials.set/resolve/unset`，引用 `DSH_ALIYUN_COUPON_AK` / `DSH_ALIYUN_COUPON_SK`；`config.json` 为空，响应只回掩码，不回传 Secret。
@@ -95,6 +97,8 @@ BSS 返回账户级余额快照，不是逐 token 账单。用十进制字符串
 - **手工开发安装**：把本项目放到 DSH profile 的插件目录，在 profile 的 `dependencies` 与 `dsh.profile.bundles` 登记包名 `dsh-aliyun-coupon-widget`，并确保 `node_modules\dsh-aliyun-coupon-widget` 指向本项目；重启宿主后生效。
 
 本插件不需要预先构建，无第三方运行时依赖；首次打开只有内置手动快照，配置自己的只读 RAM 凭据后才读取实时余额。
+
+👉 **第一次连接阿里云？** 请看详细教程：[连接阿里云：创建只读 RAM AccessKey 并接入挂件](docs/aliyun-setup.md)。里面有新建专用 RAM 用户、最小权限策略、创建 AccessKey、在挂件中保存、凭据存放位置和常见报错排查。
 
 ```text
 dsh-aliyun-coupon-widget/
