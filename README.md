@@ -1,5 +1,9 @@
 # dsh-aliyun-coupon-widget
 
+> An Alibaba Cloud coupon-balance edge widget for DeepSeek Harness, **inspired by [dsh-whale-widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)**.
+
+**设计参考 / 致谢**：本项目的挂件形态与交互参考了 **[dsh-whale-widget / DeepSeek Balance Whale Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)**（作者 MeteorNOX）：常驻角色、点击吐泡、拖拽吸附、设置菜单、紧凑气泡与完成提示音等设计都受它启发。本项目是独立的阿里云卡券余额挂件，使用自己的代码与角色图片，不是 dsh-whale-widget 的官方版本，也不复用它的 DeepSeek 余额/用量功能。
+
 像 [DeepSeek Balance Whale Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) 一样常驻 DSH 的**阿里云卡券余额挂件**。当前版本 **v0.6.0**：平时只是一张贴在屏幕左／右边缘（或自由摆放）的蓝发角色贴纸；**点一下角色才吐出一颗随角色大小和内容自适应、且绝不遮挡人物的鲸鱼风小气泡**显示余额。三横线设置按钮缩成参考图大小放在气泡外侧；**紧凑的蓝色设置菜单缩到 256×355px**，可改大小、角色和声音，刷新在设置里；**每轮对话结束除了自动刷新余额，还会播放三音完成提示音**。
 
 ![右挂边静止状态](docs/preview-edge-right.png)
