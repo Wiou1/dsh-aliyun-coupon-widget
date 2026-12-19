@@ -1,5 +1,16 @@
 # Third-party notices
 
+## Design inspiration: dsh-whale-widget
+
+The widget concept and interaction design were inspired by
+[`MeteorNOX/DeepSeek-Balance-Whale-Widget`](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)
+(also known as **dsh-whale-widget**): an always-present character at the edge,
+click-to-think bubble, drag-and-snap positioning, whale-style settings menu,
+compact thought cloud, and a sound when a conversation finishes. This project
+is an independent Alibaba Cloud coupon widget with its own implementation,
+artwork supplied by its author, and no DeepSeek usage-accounting feature. It is
+not an official companion release of dsh-whale-widget.
+
 The Alibaba Cloud RPC v1 signature layout and the shape of the BSS
 `QueryCashCoupons` client were informed by the MIT-licensed project
 [`tagayamajin/dsh-bailian-coupon`](https://github.com/tagayamajin/dsh-bailian-coupon)
