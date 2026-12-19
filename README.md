@@ -4,7 +4,7 @@
 > **🧪 实验性测试版（Beta）**：这是个人开发中的测试项目，不是正式稳定版。功能、界面、安装方式、数据结构与接口都可能随时修改，可能存在 Bug 或数据误差；请自行评估后试用，重要账务请以阿里云控制台为准。
 >
 > - 本项目是独立开源项目，**不是阿里云、DeepSeek/DSH、也不是 dsh-whale-widget 的官方项目**。
-> - 当前版本号 `0.8.1` 只是开发迭代号，尚未发布正式稳定版；不要把它当成生产就绪的财务工具。
+> - 当前版本号 `0.9.0` 只是开发迭代号，尚未发布正式稳定版；不要把它当成生产就绪的财务工具。
 > - 实时余额需要你在本机自行配置有 `bss:DescribeCoupons` 权限的只读 RAM AccessKey；不要把任何 Secret 发到 Issue、聊天或截图里。
 > - 「计价时段」是公开价目时钟，不是阿里云或 DeepSeek 返回的账单字段；实际扣费以平台账单为准。
 
@@ -12,11 +12,23 @@
 
 **设计参考 / 致谢**：本项目的挂件形态与交互参考了 **[dsh-whale-widget / DeepSeek Balance Whale Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)**（作者 MeteorNOX）：常驻角色、点击吐泡、拖拽吸附、设置菜单、紧凑气泡与完成提示音等设计都受它启发。本项目是独立的阿里云卡券余额挂件，使用自己的代码与用户提供的角色图片，不是 dsh-whale-widget 的官方版本，也不复用它的 DeepSeek 余额/用量功能。
 
-当前版本 **v0.8.1**：一张贴在屏幕左／右边缘（或自由摆放）的蓝发角色贴纸；点一下才吐出随角色大小与内容自适应的鲸鱼风小气泡。**新版新增闲时／忙时计价时段与倒计时、自动适配明暗的 iOS Liquid Glass 冰霜玻璃材质，以及针对 DSH-go 手机版的触控设置面板和底部弹层。**
+当前版本 **v0.9.0**：一张贴在屏幕左／右边缘（或自由摆放）的蓝发角色贴纸；点一下才吐出随角色大小与内容自适应的鲸鱼风小气泡。**v0.8.x 新增闲时／忙时计价时段与倒计时、自动适配明暗的 iOS Liquid Glass 冰霜玻璃材质，以及针对 DSH-go 网页模式的触控设置面板和底部弹层；v0.9.0 起同一个包补上 DSH-go 原生模式的状态条、原生面板和刷新动作。**
 
 ![桌面浅色：冰霜玻璃气泡与外侧菜单](docs/preview-v080-desktop-bubble.png)
 
 > 余额来自阿里云官方 BSS OpenAPI `QueryCashCoupons`。仓库预览页使用本地演示夹具（随机演示余额、消耗与优惠券），截图里的数值不是你的账户；首次安装内置的静态手动快照仅用于离线预览，连接自己的只读凭据后才读取实时余额。
+
+## v0.9.0：DSH-go 原生模式也能用了
+
+**之前为什么原生不行**：旧版只实现了 DSH Web 插件入口，往网页里注入 JavaScript 并靠 Shadow DOM、CSS、localStorage、Web Audio 绘制。DSH-go 原生界面是 Flutter，不加载网页脚本，也不渲染这段 CSS；它只识别 `package.json → dshGo` 清单与宿主引擎注册的 `ctx.dshGo.strip/panel`。之前没有这一层，所以只有网页模式显示；现在已补上，不是把网页 HTML 塞进原生。
+
+- **原生状态条**：输入框上方常驻，例如 `券¥214.08 · 闲时 38:49后转忙`。手动快照为 muted、实时正常 good、实时失败但仍显示缓存 warn。英文环境如 `¥214.08·Idle 09:32→Peak`；始终不超过协议 24 字，金额过大时优先保余额、省略倒计时，不会让桥截断数字。
+- **原生面板**：`coupon-panel`，展示在对话详情「插件」页签、全部功能、聊天页插件弹层和插件入口；新 App 使用原生 `sheet`。由 App 自己的主题绘制 11 个基础组件：连接状态 callout、可用余额／计价时段两个 metric、卡券剩余进度、六项快照信息、最多 8 张卡券列表、刷新与打开网页版按钮。它是原生 Flutter 卡片，不会套用 Web 的 Liquid Glass CSS。
+- **原生刷新**：面板的「刷新余额」是 45 秒上限的延后操作（`pending` label「正在刷新余额」），共用同一 `CouponStore` 和官方 `QueryCashCoupons`。成功返回 toast「余额已刷新」并 `patch` 面板实时数据；失败保留缓存并提示未连接／限流／网络或权限，不把异常抛给 App。另一个动作 `打开网页版` 返回 `{open:"web"}`。
+- **共用凭据与缓存**：原生和 Web 路由共享同一个 Store，不重复建 BSS 客户端。在网页版设置只读 RAM AccessKey 后，回到原生模式即可显示实时余额；原生界面本身不要求或回传 Secret。
+- **原生边界**：原生提供余额、计价时段、快照、卡券列表与刷新。RAM Key 录入、自定义角色、最近消耗账本、消耗提醒气泡、完成提示音与玻璃设置仍属网页挂件；Flutter 不执行网页 CSS。本机通过 DSH-go 2.1.0 自带检查器与官方 `createTestHost` 验证，未声称已在每台真机或远端桥实测。
+
+完整实现说明、安装/重启步骤与探针结果见 **[DSH-go 原生模式支持](docs/native-dsh-go.md)**。
 
 ## v0.8.1 新内容
 
@@ -33,6 +45,8 @@
 | ![手机玻璃气泡](docs/preview-v080-mobile-bubble.png) | ![手机玻璃设置](docs/preview-v080-mobile-settings.png) | ![手机计价时段与明细](docs/preview-v080-mobile-overview.png) |
 
 > 手机截图是本地 **390×844、DPR 2、触控粗指针**模拟：注入 `data-dsh-app-layout="drawer"`、顶部 24px／底部 20px 安全区和深色主题标记，用来验证 DSH-go 网页模式注入的手机布局环境；它仍不是对你的真机型号与系统 WebView 的保证。桌面截图是浅色模拟；深浅两套玻璃配色共用同一份结构。
+
+> 预览图截取自 v0.8.1 的 Web 界面；v0.9.0 只新增原生桥并同步页脚版本号，Web 外观与布局不变。
 
 ### 1. 闲时／忙时计价时段
 
@@ -110,12 +124,12 @@
 
 ## 安装
 
-当前源码版本 **v0.8.1**（实验性测试版），MIT。仓库：<https://github.com/Wiou1/dsh-aliyun-coupon-widget>。
+当前源码版本 **v0.9.0**（实验性测试版），MIT。仓库：<https://github.com/Wiou1/dsh-aliyun-coupon-widget>。
 
 - **DSH Desktop**：插件管理入口从 GitHub 安装 `github:Wiou1/dsh-aliyun-coupon-widget`，安装／更新后完全退出并重开 DSH Desktop。
-- **DSH Web CLI**：`dsh plugin --profile web add github:Wiou1/dsh-aliyun-coupon-widget`（Node.js ≥20）。安装或升级后重启宿主／刷新页面。DSH-go 连到安装了插件的主机并切到网页模式即可使用手机布局。
+- **DSH Web / DSH-go 主机引擎**：`dsh plugin --profile web add github:Wiou1/dsh-aliyun-coupon-widget`（Node.js ≥20）。安装或升级后重启宿主／刷新页面。DSH-go 用同一 profile：去 App「引擎」页重启引擎以加载新版 `lib/`；原生模式看输入框上方状态条与「插件」页签中的原生面板，切网页模式则使用手机布局和完整角色挂件。
 - **手工开发安装**：把本项目放进 DSH profile 插件目录，在 `dependencies` 与 `dsh.profile.bundles` 登记 `dsh-aliyun-coupon-widget`，确保 `node_modules\dsh-aliyun-coupon-widget` 指向本项目；重启宿主。无需构建、无第三方运行时依赖。
-- 升级后若仍是旧界面：宿主模块有缓存，务必重启宿主；硬刷新以加载 `widget.js?v=0.8.1`。
+- 升级后若仍是旧界面：宿主模块有缓存，务必重启宿主；硬刷新以加载 `widget.js?v=0.9.0`。DSH-go 原生模式更新后需在「引擎」页重启引擎。
 
 ```text
 dsh-aliyun-coupon-widget/
@@ -124,13 +138,14 @@ dsh-aliyun-coupon-widget/
 ├── scripts/embed-mascot.mjs  重新内联 full + 左/右三张 PNG
 ├── lib/
 │   ├── index.js   宿主注入、本机路由、turn/end → noteTurnEnd + 去抖刷新
-│   ├── store.js   汇总、凭据、TTL、VERSION=0.8.1；buildClientState 附带 pricing
+│   ├── store.js   汇总、凭据、TTL、VERSION=0.9.0；buildClientState 附带 pricing
+│   ├── native.js  DSH-go 协议 v1：原生状态条、面板数据/视图、安全金额截断
 │   ├── pricing.js 纯函数计价时钟（北京时间忙／闲阶段、下一次切换、倒计时）
 │   ├── bss.js     官方 RPC 签名与 QueryCashCoupons
 │   ├── money.js   十进制/BigInt 金额
 │   └── widget.js  Shadow DOM：透明角色、玻璃材质、自适应气泡、手机底部设置弹层、计价徽章、账本、Web Audio
-├── tests/         money / bss / pricing / plugin / preview-server
-└── docs/          v0.8.x 桌面与手机模拟预览、连接阿里云、计价时段说明
+├── tests/         money / bss / pricing / native / plugin / preview-server
+└── docs/          v0.8.x 桌面与手机模拟预览、连接阿里云、计价时段、DSH-go 原生说明
 ```
 
 ## 测试与预览
@@ -141,6 +156,7 @@ npm test
 node tests/money.test.mjs
 node tests/bss.test.mjs
 node tests/pricing.test.mjs
+node tests/native.test.mjs
 node tests/plugin.test.mjs
 
 node tests/preview-server.mjs 59321
@@ -148,7 +164,8 @@ node tests/preview-server.mjs 59321
 $env:ACW_PREVIEW_DEMO_LIVE = "1"; node tests/preview-server.mjs 59321
 ```
 
-- **v0.8.1 自动化测试全部通过**：金额精确十进制；BSS 签名；计价时钟边界；HTTP 路由、凭据、TTL、轮询与 `turn/end` 信号。`plugin.test.mjs` 还断言状态响应带 `pricing.schedule/timezone/phase/nextAt/countdownText`，以及注入脚本查询串为 `v=0.8.1`。Liquid Glass 只改样式层，计价、余额、凭据、消耗账本与提示音逻辑不变。
+- **v0.9.0 自动化测试全部通过**：金额精确十进制；BSS 签名；计价时钟边界；HTTP 路由、凭据、TTL、轮询与 `turn/end` 信号；原生中英文状态条长度/色调/面板数据/视图绑定；没有 dshGo 桥的宿主仍正常注册 Web 插件。`plugin.test.mjs` 断言状态响应带 `pricing.schedule/timezone/phase/nextAt/countdownText` 与注入查询串 `v=0.9.0`。Liquid Glass 只改样式层，计价、余额、凭据、消耗账本与提示音逻辑不变。
+- **v0.9.0 DSH-go 原生实测**：2.1.0 自带检查器 `--load --json` exit0、load.ok=true、registered2（strip+panel）、4 个位置×中英共8视图全可显示、每视图约0.99KB/11组件/0问题；官方 `createTestHost` 探针确认状态条、900 字节级面板数据、刷新未连接时正确 toast+patch、注入 313.01 的演示响应后热更新为实时，协议违规0。
 - **计价时钟**：周一 09:00 边界为忙、12:00 转闲、14:00 转忙、18:00 后跨到周二 09:00；周五 18:00 后跨周末 63 小时到周一；周六 02:00 距周一 55 小时；周日 23:28 为 `9小时32分后转忙`；不足 1 分钟显示专用文案；非法日期抛错。
 - **390×844 触控模拟实测**：默认大小 84px，`pointer: coarse` 为真；气泡变换 `scale(0.875)`、视觉 129.5×108.4px 且在屏内；设置弹层宽 374、高 665.6、无内部溢出；可见按钮／输入共 14 项，全部高 ≥44px；明细弹层宽374、高776，内部可滚动查看全部内容。没有运行时异常。
 - **v0.8.1 Liquid Glass 实测（Chromium/Edge 计算样式）**：外层计算值 `background-color: rgba(180, 205, 255, 0.14)`、`backdrop-filter: blur(24px) saturate(1.6) brightness(1.08)`、`border: 1px solid rgba(255,255,255,.28)`、`border-radius:20px`、`box-shadow: rgba(255,255,255,.35) 0 1px 0 inset, rgba(0,0,0,.28) 0 12px 40px`。设置面板所有后代 `backdrop-filter:none`（模糊后代计数 0），明细面板也为 0；只有外层 `.panel` 带强模糊。导入／刷新／明细为蓝色 tint 渐变；AccessKey／清除／试听／恢复为 `rgba(216,235,255,.095)` 透明底无渐变；材质／吸附为 `rgba(207,229,255,.055)` 更淡并有状态点。对次按钮实测悬停 `filter:brightness(1.14)`、按住 `transform:matrix(.98,0,0,.98,0,0)`，`transition-duration` 全部 0.12s。移动复选框 44px 点击区包住 28px 圆角玻璃块，选中 `linear-gradient(#68c9ff,#4199f7 52%,#397deb)` 加白勾；滑杆细轨、白玻璃圆珠、无箭头胶囊数字框与 `rgba(170,195,240,.22)` 降级规则均在最终样式中并由截图/样式检查覆盖。

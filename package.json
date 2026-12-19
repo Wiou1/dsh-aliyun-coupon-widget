@@ -1,7 +1,7 @@
 {
   "name": "dsh-aliyun-coupon-widget",
-  "version": "0.8.1",
-  "description": "【实验性测试版 Beta】参考 dsh-whale-widget 的 DSH 阿里云卡券余额边缘挂件：精修透明角色、自适应气泡、闲时/忙时计价时段倒计时、冰霜玻璃材质，并适配 DSH-go 手机版安全区与触控设置面板。",
+  "version": "0.9.0",
+  "description": "【实验性测试版 Beta】参考 dsh-whale-widget 的 DSH 阿里云卡券余额挂件：精修角色、计价时段、iOS Liquid Glass 与手机底部设置；v0.9.0 同时提供 DSH-go 原生状态条和原生面板（网页模式仍保留完整角色、账本与声音）。",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.png",
@@ -44,11 +44,30 @@
     "dsh": ">=0.3.0-rc.1 <0.4.0"
   },
   "scripts": {
-    "test": "node tests/money.test.mjs && node tests/bss.test.mjs && node tests/pricing.test.mjs && node tests/plugin.test.mjs"
+    "test": "node tests/money.test.mjs && node tests/bss.test.mjs && node tests/pricing.test.mjs && node tests/native.test.mjs && node tests/plugin.test.mjs"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": { "zh": "阿里云卡券", "en": "Alibaba Cloud Coupons" },
+    "icon": "wallet",
+    "contributes": {
+      "composer.strip": [
+        { "id": "coupon-strip", "icon": "wallet", "panel": "coupon-panel" }
+      ],
+      "panels": [
+        {
+          "id": "coupon-panel",
+          "title": { "zh": "阿里云卡券", "en": "Alibaba Coupons" },
+          "icon": "wallet",
+          "placement": ["session.tab", "features", "chat.panel", "plugin"],
+          "presentation": "sheet"
+        }
+      ]
     }
   },
   "license": "MIT"

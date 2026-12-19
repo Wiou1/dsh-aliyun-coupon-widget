@@ -234,6 +234,7 @@ try {
     effect(factory) { factory(); return () => {} },
     on(event, listener) { if (event === 'webserver/index-inject') injectedListeners.push(listener); return () => disposersCalled.push('inject') },
     inject(deps, callback) {
+      if (deps.includes('dshGo')) return
       assert.deepEqual(deps, ['webServer', 'connection', 'credentials'])
       callback({
         webServer: {
@@ -264,7 +265,7 @@ try {
     '/aliyun-coupon/api/state',
     '/aliyun-coupon/widget.js',
   ])
-  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.8\.1"/)
+  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.9\.0"/)
   const injectedOnce = tapped[0]('<body><script src="/aliyun-coupon/widget.js"></script></body>')
   assert.equal(injectedOnce.match(/aliyun-coupon\/widget\.js/g).length, 1)
 
@@ -286,6 +287,7 @@ try {
     effect(factory) { factory(); return () => {} },
     on() { return () => {} },
     inject(deps, callback) {
+      if (deps.includes('dshGo')) return
       callback({
         webServer: { register() { return () => {} }, tapIndex() { return () => {} } },
         get() { return undefined },
