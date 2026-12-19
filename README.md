@@ -4,14 +4,14 @@
 > **🧪 实验性测试版（Beta）**：这是个人开发中的测试项目，不是正式稳定版。功能、界面、安装方式、数据结构与接口都可能随时修改，可能存在 Bug 或数据误差；请自行评估后试用，重要账务请以阿里云控制台为准。
 >
 > - 本项目是独立开源项目，**不是阿里云、DeepSeek/DSH、也不是 dsh-whale-widget 的官方项目**。
-> - 当前版本号 `0.6.0` 只是开发迭代号，GitHub Release 已标记为 **Pre-release（预发布）**，不代表生产就绪。
+> - 当前版本号 `0.7.0` 只是开发迭代号，GitHub Release 已标记为 **Pre-release（预发布）**，不代表生产就绪。
 > - 实时余额需要你在本机自行配置有 `bss:DescribeCoupons` 权限的只读 RAM AccessKey；不要把任何 Secret 发到 Issue、聊天或截图里。
 
 > An Alibaba Cloud coupon-balance edge widget for DeepSeek Harness, **inspired by [dsh-whale-widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)**.
 
 **设计参考 / 致谢**：本项目的挂件形态与交互参考了 **[dsh-whale-widget / DeepSeek Balance Whale Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget)**（作者 MeteorNOX）：常驻角色、点击吐泡、拖拽吸附、设置菜单、紧凑气泡与完成提示音等设计都受它启发。本项目是独立的阿里云卡券余额挂件，使用自己的代码与角色图片，不是 dsh-whale-widget 的官方版本，也不复用它的 DeepSeek 余额/用量功能。
 
-像 [DeepSeek Balance Whale Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) 一样常驻 DSH 的**阿里云卡券余额挂件**。当前版本 **v0.6.0**：平时只是一张贴在屏幕左／右边缘（或自由摆放）的蓝发角色贴纸；**点一下角色才吐出一颗随角色大小和内容自适应、且绝不遮挡人物的鲸鱼风小气泡**显示余额。三横线设置按钮缩成参考图大小放在气泡外侧；**紧凑的蓝色设置菜单缩到 256×355px**，可改大小、角色和声音，刷新在设置里；**每轮对话结束除了自动刷新余额，还会播放三音完成提示音**。
+像 [DeepSeek Balance Whale Widget](https://github.com/MeteorNOX/DeepSeek-Balance-Whale-Widget) 一样常驻 DSH 的**阿里云卡券余额挂件**。当前版本 **v0.7.0**：平时只是一张贴在屏幕左／右边缘（或自由摆放）的蓝发角色贴纸；**点一下角色才吐出一颗随角色大小和内容自适应、且绝不遮挡人物的鲸鱼风小气泡**显示余额。三横线设置按钮缩成参考图大小放在气泡外侧；**紧凑的蓝色设置菜单缩到 256×355px**，可改大小、角色和声音，刷新在设置里；**每轮对话结束除了自动刷新余额，还会播放三音完成提示音**。v0.7.0 重新精修了两张角色的透明边缘，去掉白色贴纸边框、淡紫背景与 JPEG 杂边，适配深色、浅色和插画壁纸。
 
 ![右挂边静止状态](docs/preview-edge-right.png)
 
@@ -19,14 +19,15 @@
 
 ## 挂边 → 点击吐泡 → 设置 → 完成提示音
 
-| 右挂边：自适应小气泡＋外侧菜单 | 左挂边：镜像效果 | v0.6.0 紧凑设置菜单 |
+| 右挂边：自适应小气泡＋外侧菜单 | 左挂边：镜像效果 | v0.7.0 紧凑设置菜单 |
 | --- | --- | --- |
 | ![右挂边气泡](docs/preview-bubble-right.png) | ![左挂边气泡](docs/preview-bubble-left.png) | ![设置](docs/preview-settings.png) |
 
 ### 1. 挂边形象——直接用你发的两张图
 
-- **右挂边**用你发的第一张半身贴纸（图二）：`assets/peek-right.png`；**左挂边**用第二张左侧镜像贴纸（图三）：`assets/peek-left.png`。两张都由你提供的原图在本机抠出透明背景，保留原画白色贴纸描边并内联进挂件；原图留在 `assets/peek-source-a.jpg` / `peek-source-b.jpg`。
-- 静止时**只显示完整角色贴纸**：不显示余额、不显示刷新按钮、不裁掉半截。右侧图紧贴右边缘，左侧图紧贴左边缘；约 2px 在视口外用于消除白边缝隙，角色主体完整可见。
+- **右挂边**用你发的第一张半身图（图二）：`assets/peek-right.png`；**左挂边**用第二张左侧镜像图（图三）：`assets/peek-left.png`。两张都由原图在本机重新抠图并内联进挂件；原图留在 `assets/peek-source-a.jpg` / `peek-source-b.jpg`。
+- **v0.7.0 去白边／去背景**：旧版为了贴合白底界面保留了原截图里的白色贴纸描边，在深色壁纸上会像一圈没抠干净的白色光晕。新版通过颜色洪水填充与形态学闭合重建彩色线稿轮廓：白描边、淡紫卡片背景、JPEG 压缩杂色与外侧半透明残边全部变透明；内部的脸、白裙、折扇、手和白底荷包仍保持不透明，边缘带抗锯齿 alpha，不再是一圈硬白边。可在任意深浅壁纸上直接叠加。
+- 静止时**只显示完整角色贴纸**：不显示余额、不显示刷新按钮、不裁掉半截。右侧图紧贴右边缘，左侧图紧贴左边缘；外侧约 2px 透明出血避免缩放出现空隙，角色主体完整可见。
 - 悬停只做轻微上浮反馈，不再显示余额或刷新。
 - 拖动、自由摆放、右挂边都统一显示你给的右侧半身贴纸（不再突然缩成旧的全身体小人）；只有到左挂边才切换成你给的左侧镜像贴纸。松手距左右边缘 ≤36px 就吸附，拖到中间不靠边则自由摆放。设置里可关闭自动吸附。旧 `mascot.png` 仅作为自定义导入槽位和素材留档，不再用于内置挂边/自由态。
 - 左、右是两张独立素材，不是同一张图靠 CSS 翻转。
@@ -48,7 +49,7 @@
 
 ### 3. 设置菜单——图一的鲸鱼风样式
 
-设置做成冻结浅蓝卡片、深海军蓝粗体标签、深蓝圆角按钮、白勾选框、滑杆、虚线与底部深蓝横条；内容全部是本插件真实功能。**v0.6.0 整体收紧**：面板从 340×554px 缩到约 **256×355px**（接近参考图的 252×315 比例）；行高 36→28px、行距 8→4px、按钮圆角与字号、滑杆、勾选框、关闭叉和底部横条同步缩小；原来占空间的说明框移除，同步按钮文字缩成 `AccessKey 设置`，全部行仍可用：
+设置做成冻结浅蓝卡片、深海军蓝粗体标签、深蓝圆角按钮、白勾选框、滑杆、虚线与底部深蓝横条；内容全部是本插件真实功能。**v0.6.0 起整体收紧**：面板从 340×554px 缩到约 **256×355px**（接近参考图的 252×315 比例）；行高 36→28px、行距 8→4px、按钮圆角与字号、滑杆、勾选框、关闭叉和底部横条同步缩小；原来占空间的说明框移除，同步按钮文字缩成 `AccessKey 设置`，全部行仍可用：
 
 | 行 | 功能 |
 | --- | --- |
@@ -97,7 +98,7 @@ BSS 返回账户级余额快照，不是逐 token 账单。用十进制字符串
 
 ## 安装
 
-仓库：<https://github.com/Wiou1/dsh-aliyun-coupon-widget> · 当前源码版本 v0.6.0 · MIT。
+仓库：<https://github.com/Wiou1/dsh-aliyun-coupon-widget> · 当前源码版本 v0.7.0 · MIT。
 
 - **DSH Desktop**：在桌面端内置的插件管理入口中从 GitHub 安装/添加包 `github:Wiou1/dsh-aliyun-coupon-widget`，安装完成后完全退出并重开 DSH Desktop。
 - **DSH Web CLI**：`dsh plugin --profile web add github:Wiou1/dsh-aliyun-coupon-widget`（Node.js ≥ 20）。安装或升级后按 DSH 提示重启/刷新。
@@ -114,12 +115,12 @@ dsh-aliyun-coupon-widget/
 │   ├── mascot-source.jpg     最初全身原图；mascot.png 全身透明抠图（拖动/自由摆放）
 │   ├── peek-source-a.jpg     用户发的右挂边原图
 │   ├── peek-source-b.jpg     用户发的左挂边原图
-│   ├── peek-right.png        右挂边透明贴纸（保留原白描边）
-│   └── peek-left.png         左挂边透明贴纸
+│   ├── peek-right.png        右挂边精修透明抠图（无白边/无背景，448px 高）
+│   └── peek-left.png         左挂边精修透明抠图（无白边/无背景，448px 高）
 ├── scripts/embed-mascot.mjs  重新内联 full + 左/右三张 PNG
 ├── lib/
 │   ├── index.js   宿主注入、本机路由、turn/end → noteTurnEnd + 去抖刷新
-│   ├── store.js   精确汇总、凭据、TTL，VERSION=0.6.0；turnSeq/lastTurnEndAt
+│   ├── store.js   精确汇总、凭据、TTL，VERSION=0.7.0；turnSeq/lastTurnEndAt
 │   ├── bss.js     官方 RPC 签名与 QueryCashCoupons
 │   ├── money.js   十进制/BigInt 金额
 │   └── widget.js  Shadow DOM：挂边贴纸、JS 自适应气泡与外侧菜单、设置、大小滑杆、消耗账本、Web Audio 三音提示
@@ -144,6 +145,7 @@ $env:ACW_PREVIEW_DEMO_LIVE = "1"; node tests/preview-server.mjs 59321
 - 三组测试通过：精确金额、官方签名、路由/凭据/TTL、`turn/end` 去抖刷新、`noteTurnEnd` 单调 seq/时间戳且无凭据也成立。
 - 浏览器实测：96px 右挂边气泡 `136×93px`、角色 `x=1160` 未动；菜单按钮与角色矩形、与气泡矩形均不相交。64px 时气泡视觉 `111.5×76px`、缩放 `.82`，按钮自动在上方且不重叠；160px 时 `224.4×153px`、缩放 `1.65`，按钮仍在气泡外侧且不重叠。左挂边圆环镜像、菜单在气泡左侧不挡角色；自由态显示同一张右侧贴纸并优先使用左上气泡，靠边会自动翻转。设置菜单「会话完成音」与试听保持可用。
 - v0.6.0 实测设置面板 `256×355.4px`，八行控件均高 28px，文字与按钮完整无溢出，右挂边时底边与角色底部对齐且顶部仍在视口内。
+- v0.7.0 实测透明素材：右侧 371×448、左侧 382×448；分别有约 2.9k / 2.7k 个半透明抗锯齿边界像素，白描边与淡紫背景为全透明；在深青色壁纸上逐像素合成检查，帽檐、发丝、折扇、手与荷包内部均无透明破洞、无白色外圈。
 - 提示音用 AudioContext 夹具验证：试听创建 3 个 Oscillator，起音时间 `t+0.025 / +0.12 / +0.215s`，频率 `659.25 / 783.99 / 1046.5Hz`；模拟新一轮 `sync.turnSeq` 后自动再次排程同一三音；取消勾选后下一轮 seq 增加不再排程任何振荡器。
 - 真实阿里云成功响应仍需你自己的有效只读 RAM 凭据；图片与音频均在本机处理。
 
