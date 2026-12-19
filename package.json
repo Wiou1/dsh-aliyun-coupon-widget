@@ -1,6 +1,6 @@
 {
   "name": "dsh-aliyun-coupon-widget",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "【实验性测试版 Beta】参考 dsh-whale-widget 的 DSH 阿里云卡券余额边缘挂件：可定制角色大小、左右贴纸、自适应气泡、自动刷新及完成提示音；接口与界面可能变动。",
   "type": "module",
   "main": "lib/index.js",
