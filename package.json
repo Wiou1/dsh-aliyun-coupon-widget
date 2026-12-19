@@ -1,0 +1,51 @@
+{
+  "name": "dsh-aliyun-coupon-widget",
+  "version": "0.6.0",
+  "description": "DSH 边缘挂件：可定制大小的蓝发角色、左右独立贴纸、随角色和内容自适应且不挡人物的鲸鱼风气泡、设置内刷新、每轮对话结束自动刷新及完成提示音。",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Wiou1/dsh-aliyun-coupon-widget.git"
+  },
+  "homepage": "https://github.com/Wiou1/dsh-aliyun-coupon-widget#readme",
+  "bugs": {
+    "url": "https://github.com/Wiou1/dsh-aliyun-coupon-widget/issues"
+  },
+  "files": [
+    "lib",
+    "assets",
+    "scripts",
+    "cordis.patch.yml",
+    "icon.svg",
+    "icon.png",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "aliyun",
+    "alibaba-cloud",
+    "coupon",
+    "voucher",
+    "balance",
+    "widget"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
+  },
+  "scripts": {
+    "test": "node tests/money.test.mjs && node tests/bss.test.mjs && node tests/plugin.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}

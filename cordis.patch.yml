@@ -1,0 +1,7 @@
+# dsh-aliyun-coupon-widget —— DSH bundle patch
+#
+# 宿主半边在 lib/index.js：注册 /aliyun-coupon/* 路由，并通过 DSH 的
+# webserver/index-inject 通道向桌面端注入挂件脚本（与 dsh-whale-widget 同一路线）。
+- insert:
+    - id: aliyun-coupon-widget
+      name: dsh-aliyun-coupon-widget
