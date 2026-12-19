@@ -258,7 +258,7 @@ try {
     '/aliyun-coupon/api/state',
     '/aliyun-coupon/widget.js',
   ])
-  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.6\.0"/)
+  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.7\.0"/)
   const injectedOnce = tapped[0]('<body><script src="/aliyun-coupon/widget.js"></script></body>')
   assert.equal(injectedOnce.match(/aliyun-coupon\/widget\.js/g).length, 1)
 
