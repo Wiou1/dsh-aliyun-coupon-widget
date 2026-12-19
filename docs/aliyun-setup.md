@@ -1,6 +1,8 @@
 # 连接阿里云：创建只读 RAM AccessKey 并接入挂件
 
-本教程对应挂件 **v0.6.0**。挂件通过阿里云官方 BSS OpenAPI 的 `QueryCashCoupons` 查询代金券，只需要一把**仅有查券权限**的专用 RAM AccessKey。不要使用阿里云主账号 AccessKey，也不要使用模型 API Key（`sk-…`）。
+> **测试版提示**：本教程对应实验性测试版 v0.6.0，步骤与界面可能随开发调整。本插件不是阿里云或 DSH 官方产品。
+
+挂件通过阿里云官方 BSS OpenAPI 的 `QueryCashCoupons` 查询代金券，只需要一把**仅有查券权限**的专用 RAM AccessKey。不要使用阿里云主账号 AccessKey，也不要使用模型 API Key（`sk-…`）。
 
 ## 1. 创建专用只读 RAM 用户
 
