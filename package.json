@@ -1,7 +1,7 @@
 {
   "name": "dsh-aliyun-coupon-widget",
-  "version": "0.7.0",
-  "description": "【实验性测试版 Beta】参考 dsh-whale-widget 的 DSH 阿里云卡券余额边缘挂件：可定制角色大小、左右贴纸、自适应气泡、自动刷新及完成提示音；接口与界面可能变动。",
+  "version": "0.8.1",
+  "description": "【实验性测试版 Beta】参考 dsh-whale-widget 的 DSH 阿里云卡券余额边缘挂件：精修透明角色、自适应气泡、闲时/忙时计价时段倒计时、冰霜玻璃材质，并适配 DSH-go 手机版安全区与触控设置面板。",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.png",
@@ -17,6 +17,7 @@
     "lib",
     "assets",
     "scripts",
+    "docs",
     "cordis.patch.yml",
     "icon.svg",
     "icon.png",
@@ -33,14 +34,17 @@
     "coupon",
     "voucher",
     "balance",
-    "widget"
+    "widget",
+    "glassmorphism",
+    "dsh-go",
+    "mobile"
   ],
   "engines": {
     "node": ">=20",
     "dsh": ">=0.3.0-rc.1 <0.4.0"
   },
   "scripts": {
-    "test": "node tests/money.test.mjs && node tests/bss.test.mjs && node tests/plugin.test.mjs"
+    "test": "node tests/money.test.mjs && node tests/bss.test.mjs && node tests/pricing.test.mjs && node tests/plugin.test.mjs"
   },
   "dsh": {
     "bundle": {

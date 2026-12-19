@@ -61,6 +61,12 @@ try {
   assert.equal(res.body.view.coupons[0].no, '941588330093')
   assert.equal(res.body.sync.configured, false)
   assert.equal(res.body.view.coupons[0].nominalDisplay, '300.00')
+  assert.equal(res.body.pricing.schedule, 'deepseek-2026-09')
+  assert.equal(res.body.pricing.timezone, 'Asia/Shanghai')
+  assert.equal(res.body.pricing.phase, 'idle')
+  assert.equal(res.body.pricing.summary, '闲时（便宜）')
+  assert.equal(res.body.pricing.nextAt, '2026-12-21T01:00:00.000Z')
+  assert.equal(res.body.pricing.countdownText, '55小时0分后转忙')
 
   // Unknown route and HTTP guards.
   assert.equal((await json('/aliyun-coupon/api/unknown')).status, 404)
@@ -258,7 +264,7 @@ try {
     '/aliyun-coupon/api/state',
     '/aliyun-coupon/widget.js',
   ])
-  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.7\.0"/)
+  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.8\.1"/)
   const injectedOnce = tapped[0]('<body><script src="/aliyun-coupon/widget.js"></script></body>')
   assert.equal(injectedOnce.match(/aliyun-coupon\/widget\.js/g).length, 1)
 
