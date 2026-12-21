@@ -3,10 +3,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import http from 'node:http'
+import { fileURLToPath } from 'node:url'
 import { CouponStore } from '../lib/store.js'
 import plugin, { apply, createHandler } from '../lib/index.js'
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-aliyun-coupon-test-'))
+const pluginDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 let nowMs = Date.parse('2026-12-19T02:00:00+08:00')
 const now = () => new Date(nowMs)
 let queryMode = 'ok'
@@ -46,6 +48,60 @@ try {
   const head = await fetch(base + '/aliyun-coupon/widget.js', { method: 'HEAD' })
   assert.equal(head.status, 200)
   assert.equal((await head.arrayBuffer()).byteLength, 0)
+
+  // v0.10 static delivery: versioned runtime/CSS are immutable and compressed;
+  // only allowlisted WebP stickers are exposed. No embedded payload in JS.
+  const identityJs = await fetch(base + '/aliyun-coupon/widget.js?v=0.11.3', { headers: { 'Accept-Encoding': 'identity' } })
+  assert.equal(identityJs.status, 200)
+  assert.equal(identityJs.headers.get('content-encoding'), null)
+  assert.equal(identityJs.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+  assert.equal(identityJs.headers.get('vary'), 'Accept-Encoding')
+  const jsEtag = identityJs.headers.get('etag')
+  assert.match(jsEtag, /^"[A-Za-z0-9_-]+"$/)
+  const jsRaw = await identityJs.text()
+  assert.equal(Buffer.byteLength(jsRaw), fs.statSync(path.join(pluginDir, 'lib', 'widget.js')).size)
+  assert.equal(/data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]{1000}/.test(jsRaw), false)
+  assert.equal(jsRaw.includes('MASCOT_DATA_URI'), false)
+  assert.ok(Buffer.byteLength(jsRaw) < 100_000)
+  assert.match(jsRaw, /Aurora Glass/)
+  const notModified = await fetch(base + '/aliyun-coupon/widget.js?v=0.11.3', { headers: { 'Accept-Encoding': 'identity', 'If-None-Match': jsEtag } })
+  assert.equal(notModified.status, 304)
+  assert.equal((await notModified.arrayBuffer()).byteLength, 0)
+  const brJs = await fetch(base + '/aliyun-coupon/widget.js?v=0.11.3', { headers: { 'Accept-Encoding': 'br' } })
+  assert.equal(brJs.headers.get('content-encoding'), 'br')
+  assert.notEqual(brJs.headers.get('etag'), jsEtag)
+  assert.ok(Number(brJs.headers.get('content-length')) < 25_000)
+  assert.equal(await brJs.text(), jsRaw)
+  const gzCss = await fetch(base + '/aliyun-coupon/widget.css?v=0.11.3', { headers: { 'Accept-Encoding': 'gzip' } })
+  assert.equal(gzCss.status, 200)
+  assert.match(gzCss.headers.get('content-type'), /^text\/css/)
+  assert.equal(gzCss.headers.get('content-encoding'), 'gzip')
+  assert.equal(gzCss.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+  const cssText = await gzCss.text()
+  assert.match(cssText, /--panel-bg-color: rgba\(180, 205, 255, \.14\)/)
+  assert.match(cssText, /--panel-filter: blur\(24px\) saturate\(160%\) brightness\(1\.08\)/)
+  assert.match(cssText, /backdrop-filter: var\(--panel-filter\)/)
+  assert.match(cssText, /@supports not \(\(backdrop-filter/)
+  assert.ok(Buffer.byteLength(cssText) < 95_000)
+  const bareCss = await fetch(base + '/aliyun-coupon/widget.css', { headers: { 'Accept-Encoding': 'identity' } })
+  assert.equal(bareCss.headers.get('cache-control'), 'no-cache')
+  assert.match(bareCss.headers.get('content-type'), /^text\/css/)
+  for (const asset of ['peek-right.webp', 'peek-left.webp']) {
+    const image = await fetch(base + '/aliyun-coupon/assets/' + asset + '?v=0.11.3')
+    assert.equal(image.status, 200)
+    assert.equal(image.headers.get('content-type'), 'image/webp')
+    assert.equal(image.headers.get('content-encoding'), null)
+    assert.equal(image.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+    const bytes = Buffer.from(await image.arrayBuffer())
+    assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RIFF')
+    assert.equal(bytes.subarray(8, 12).toString('ascii'), 'WEBP')
+    assert.ok(bytes.length < 40_000)
+  }
+  for (const bad of ['../package.json', '..%2F..%2Fpackage.json', 'peek-right.png', 'mascot.webp', 'unknown.webp', '']) {
+    assert.equal((await fetch(base + '/aliyun-coupon/assets/' + bad)).status, 404, 'asset allowlist: ' + bad)
+  }
+  assert.equal((await fetch(base + '/aliyun-coupon/assets/peek-right.webp', { method: 'POST' })).status, 405)
+  assert.equal((await fetch(base + '/aliyun-coupon/widget.css', { method: 'POST' })).status, 405)
 
   let res = await json('/aliyun-coupon/api/state')
   assert.equal(res.status, 200)
@@ -263,9 +319,12 @@ try {
     '/aliyun-coupon/api/manual',
     '/aliyun-coupon/api/refresh',
     '/aliyun-coupon/api/state',
+    '/aliyun-coupon/assets/peek-left.webp',
+    '/aliyun-coupon/assets/peek-right.webp',
+    '/aliyun-coupon/widget.css',
     '/aliyun-coupon/widget.js',
   ])
-  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.9\.0"/)
+  assert.match(tapped[0]('<html><body><main>app</main></body></html>'), /<script async src="\/aliyun-coupon\/widget\.js\?v=0\.11\.3"/)
   const injectedOnce = tapped[0]('<body><script src="/aliyun-coupon/widget.js"></script></body>')
   assert.equal(injectedOnce.match(/aliyun-coupon\/widget\.js/g).length, 1)
 

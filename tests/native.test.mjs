@@ -1,15 +1,22 @@
 import assert from 'node:assert/strict'
 import { pricingAt } from '../lib/pricing.js'
 import {
+  NATIVE_ACCESS_PANEL_ID,
+  NATIVE_CHIME_ID,
   NATIVE_PANEL_ID,
   NATIVE_STRIP_ID,
+  nativeAccessData,
+  nativeAccessView,
   nativePanelData,
   nativePanelView,
   nativeStripValue,
 } from '../lib/native.js'
+import { NATIVE_CHIME_MIME, nativeChimeWav } from '../lib/native-audio.js'
 
 assert.equal(NATIVE_STRIP_ID, 'coupon-strip')
 assert.equal(NATIVE_PANEL_ID, 'coupon-panel')
+assert.equal(NATIVE_ACCESS_PANEL_ID, 'coupon-access')
+assert.equal(NATIVE_CHIME_ID, 'chime')
 
 const sundayNight = pricingAt(new Date('2026-12-20T15:28:00Z')) // Beijing 23:28, 9h32 to Monday peak
 const coupon = (id, balance, status = 'Available', extra = {}) => ({
@@ -28,7 +35,7 @@ function state(overrides = {}) {
     ...(overrides.view || {}),
   }
   return {
-    ok: true, version: '0.9.0', now: '2026-12-20T15:28:00.000Z', pricing: overrides.pricing || sundayNight,
+    ok: true, version: '0.11.3', now: '2026-12-20T15:28:00.000Z', pricing: overrides.pricing || sundayNight,
     sync: { configured: false, lastError: null, ...(overrides.sync || {}) },
     view,
   }
@@ -73,7 +80,7 @@ function state(overrides = {}) {
 // Beijing-formatted data time and the clock card.
 {
   const zh = nativePanelData(state(), 'zh-CN')
-  assert.equal(zh.version, '0.9.0')
+  assert.equal(zh.version, '0.11.3')
   assert.equal(zh.balanceText, '¥214.08')
   assert.equal(zh.balanceTone, 'info')
   assert.equal(zh.sourceCaption, '手动快照')
@@ -92,8 +99,8 @@ function state(overrides = {}) {
   assert.match(zh.facts[4].value, /^2026-12-21 09:00 · UTC\+8$/)
   assert.match(zh.facts[5].value, /非账单数据/)
   assert.deepEqual(zh.coupons, [{
-    title: '代金券 · ¥214.08 可用', subtitle: '面值 ¥300.00 · 有效期至 2026/11/28 · 可用',
-    trailing: '214.08', icon: 'wallet', tone: 'good',
+    title: '代金券 · ¥214.08', subtitle: '面值 ¥300.00 · 有效期至 2026/11/28',
+    trailing: '可用', icon: 'wallet', tone: 'good',
   }])
   assert.ok(Buffer.byteLength(JSON.stringify(zh)) < 32768)
 }
@@ -105,8 +112,9 @@ function state(overrides = {}) {
   assert.equal(en.countdownText, '9h 32m → peak')
   assert.equal(en.progressCaption, '71.36% available · 1/1 coupons')
   assert.equal(en.facts[0].label, 'Data time')
-  assert.equal(en.coupons[0].title, 'Coupon · ¥214.08 left')
-  assert.match(en.coupons[0].subtitle, /^Face ¥300\.00 · Expires 2026\/11\/28 · Available$/)
+  assert.equal(en.coupons[0].title, 'Coupon · ¥214.08')
+  assert.equal(en.coupons[0].subtitle, 'Face ¥300.00 · Expires 2026/11/28')
+  assert.equal(en.coupons[0].trailing, 'Available')
 }
 
 // Configured manual snapshot, healthy live, and cached-on-error states are kept distinct.
@@ -141,6 +149,7 @@ function state(overrides = {}) {
   assert.equal(d.coupons[0].tone, 'good')
   assert.equal(d.coupons[1].tone, 'muted')
   assert.equal(d.coupons[8].title, '另有 3 张')
+  assert.equal(d.coupons[8].subtitle, '手机端仅显示前 8 张。')
   assert.ok(Buffer.byteLength(JSON.stringify(d)) < 32768)
 }
 
@@ -150,11 +159,13 @@ for (const locale of ['zh-CN', 'en-US']) {
   const data = locale === 'zh-CN' ? nativePanelData(state(), locale) : nativePanelData(state(), locale)
   assert.equal(view.v, 1)
   assert.equal(view.type, 'stack')
-  assert.equal(view.children.length, 6)
-  assert.deepEqual(view.children.map((c) => c.type), ['callout', 'row', 'progress', 'stack', 'stack', 'actions'])
+  assert.equal(view.children.length, 7)
+  assert.deepEqual(view.children.map((c) => c.type), ['callout', 'row', 'progress', 'stack', 'text', 'text', 'actions'])
   const actions = view.children.at(-1).items
   assert.equal(actions.filter((a) => a.style === 'primary').length, 1)
-  assert.deepEqual(actions.map((a) => a.action), ['refresh', 'open-web'])
+  assert.deepEqual(actions.map((a) => a.action), ['refresh', 'open-access'])
+  assert.equal(JSON.stringify(view).includes('open-web'), false)
+  assert.equal(JSON.stringify(data).includes('网页版'), false)
   const bindings = []
   const walk = (node) => {
     if (Array.isArray(node)) return node.forEach(walk)
@@ -170,6 +181,78 @@ for (const locale of ['zh-CN', 'en-US']) {
     assert.ok(Object.hasOwn(data, key), `${binding} missing from ${locale} data`)
     assert.notEqual(data[key], undefined)
   }
+}
+
+// Audio is offered only when the app negotiates it; the WAV is a real PCM file.
+{
+  const withAudio = nativePanelView('zh-CN', ['audio'])
+  assert.deepEqual(withAudio.children.at(-1).items.map((a) => a.action), ['refresh', 'open-access', 'test-sound'])
+  assert.equal(nativePanelView('en-US', []).children.at(-1).items.length, 2)
+  const wav = nativeChimeWav()
+  assert.equal(NATIVE_CHIME_MIME, 'audio/wav')
+  assert.equal(wav.subarray(0, 4).toString('ascii'), 'RIFF')
+  assert.equal(wav.subarray(8, 12).toString('ascii'), 'WAVE')
+  assert.equal(wav.readUInt16LE(20), 1)
+  assert.equal(wav.readUInt16LE(22), 1)
+  assert.equal(wav.readUInt32LE(24), 44100)
+  assert.equal(wav.readUInt16LE(34), 16)
+  assert.equal(wav.readUInt32LE(40), wav.length - 44)
+  assert.ok(wav.length > 40000 && wav.length < 100000)
+  assert.equal(nativeChimeWav(), wav, 'generated once and cached')
+}
+
+// Native AccessKey page: v2 form only with advertised controls, v1 fallback otherwise.
+{
+  const capsV2 = { components: ['stack', 'callout', 'keyValue', 'form', 'textField', 'actions'] }
+  for (const locale of ['zh-CN', 'en-US']) {
+    const view = nativeAccessView(locale, capsV2)
+    const data = nativeAccessData(state(), locale)
+    assert.equal(view.v, 2)
+    assert.equal(view.type, 'stack')
+    const form = view.children.find((c) => c.type === 'form')
+    assert.deepEqual(form.submit, { id: 'save-access-key' })
+    assert.deepEqual(form.children.map((c) => [c.type, c.bind, c.required]), [['textField', 'data.accessKeyId', true], ['textField', 'data.accessKeySecret', true]])
+    assert.equal(form.children[1].obscureText, undefined)
+    assert.match(data.security, /没有密码遮罩|no password mask/)
+    const bindings = []
+    const walk = (node) => { if (Array.isArray(node)) return node.forEach(walk); if (!node || typeof node !== 'object') return; if (typeof node.$ === 'string') bindings.push(node.$); Object.values(node).forEach(walk) }
+    walk(view)
+    for (const binding of bindings) assert.ok(Object.hasOwn(data, binding.slice(5)), `${binding} missing from access data`)
+    assert.equal(Object.hasOwn(data, 'accessKeySecret'), false)
+    assert.equal(Object.hasOwn(data, 'accessKeyId'), false)
+  }
+  const fallback = nativeAccessView('zh-CN', { components: ['stack', 'callout', 'actions', 'text'] })
+  assert.equal(fallback.v, 1)
+  assert.match(JSON.stringify(fallback), /不支持原生表单输入/)
+}
+
+// Native credential status never exposes the raw ID or Secret, including errors.
+{
+  const notConfigured = nativeAccessData(state(), 'zh-CN')
+  assert.equal(notConfigured.configured, false)
+  assert.equal(notConfigured.canClear, false)
+  assert.match(notConfigured.statusText, /尚未连接/)
+  assert.equal(JSON.stringify(notConfigured).includes('网页版'), false)
+  const rawId = 'LTAI5tSecretSauceExample1234'
+  const rawSecret = 'this-is-a-demo-secret-not-real'
+  const configured = state({ sync: { configured: true, credentialBackend: 'dsh', maskedAccessKeyId: 'LTAI****1234' }, view: { mode: 'live' } })
+  const data = nativeAccessData(configured, 'zh-CN')
+  assert.equal(data.configured, true)
+  assert.equal(data.canClear, true)
+  assert.equal(data.statusTone, 'good')
+  assert.match(data.statusText, /已连接/)
+  const json = JSON.stringify(data)
+  assert.equal(json.includes(rawId), false)
+  assert.equal(json.includes(rawSecret), false)
+  assert.equal(json.includes('LTAI5t'), false)
+  assert.match(json, /LTAI\*\*\*\*1234/)
+  const envLocked = nativeAccessData(state({ sync: { configured: true, lockedByEnv: true, credentialBackend: 'file', maskedAccessKeyId: 'LTAI****0001' } }), 'zh-CN')
+  assert.equal(envLocked.canClear, false)
+  assert.match(envLocked.statusText, /环境变量提供/)
+  const cached = nativeAccessData(state({ sync: { configured: true, credentialBackend: 'dsh', maskedAccessKeyId: 'LTAI****0001', lastError: { code: 'network', message: '网络错误' } }, view: { mode: 'live' } }), 'zh-CN')
+  assert.equal(cached.statusTone, 'warn')
+  assert.match(cached.statusText, /已配置 · 上次同步未成功/)
+  assert.match(cached.account.find((r) => r.label === 'AccessKey ID').value, /^LTAI\*{4}0001$/)
 }
 
 console.log('native.test.mjs OK')
